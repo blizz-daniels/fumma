@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  FINANCE_OFFICER
+  MEMBER
+}
+
+enum MemberStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum LoanStatus {
+  PENDING
+  APPROVED
+  DISBURSED
+  ACTIVE
+  CLOSED
+  DEFAULTED
+}
+
+enum TransactionType {
+  SAVINGS_DEPOSIT
+  LOAN_DISBURSEMENT
+  LOAN_REPAYMENT
+  PAYROLL_CREDIT
+  ADJUSTMENT
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         UserRole
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  member       Member?
+}
+
+model Member {
+  id              String         @id @default(cuid())
+  userId          String?        @unique
+  fullName        String
+  phone           String?
+  staffId         String?        @unique
+  status          MemberStatus   @default(PENDING)
+  savingsBalance  Decimal        @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  user            User?          @relation(fields: [userId], references: [id])
+  loans           Loan[]
+  transactions    Transaction[]
+  paymentRefs     PaymentReference[]
+}
+
+model Loan {
+  id               String      @id @default(cuid())
+  memberId          String
+  principalAmount   Decimal
+  interestRate      Decimal
+  tenureMonths      Int
+  approvedAt        DateTime?
+  disbursedAt       DateTime?
+  status            LoanStatus  @default(PENDING)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  member            Member      @relation(fields: [memberId], references: [id])
+  repaymentSchedules RepaymentSchedule[]
+}
+
+model RepaymentSchedule {
+  id          String    @id @default(cuid())
+  loanId      String
+  dueDate     DateTime
+  amountDue   Decimal
+  amountPaid  Decimal   @default(0)
+  isSettled   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  loan        Loan      @relation(fields: [loanId], references: [id])
+}
+
+model Transaction {
+  id            String           @id @default(cuid())
+  memberId       String
+  type           TransactionType
+  amount         Decimal
+  reference      String?         @unique
+  narration      String?
+  createdAt      DateTime        @default(now())
+  member         Member           @relation(fields: [memberId], references: [id])
+}
+
+model PaymentReference {
+  id            String    @id @default(cuid())
+  memberId      String
+  code          String    @unique
+  expectedAmount Decimal?
+  isUsed        Boolean   @default(false)
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+  member        Member    @relation(fields: [memberId], references: [id])
+}
