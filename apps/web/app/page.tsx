@@ -1,15 +1,18 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <section className="card">
       <h2>Platform Skeleton Ready</h2>
-      <p>Start implementation from modules below:</p>
+      <p>Auth + RBAC skeleton is now wired for these protected areas:</p>
       <ul>
-        <li>Member Registration and Approval</li>
-        <li>Savings and Ledger Transactions</li>
-        <li>Loan Application and Repayment Schedules</li>
-        <li>Financial Reports (Trial Balance, P&L, Balance Sheet)</li>
-        <li>SMS and Email Notifications</li>
+        <li><Link href="/dashboard">/dashboard</Link> - member, finance, admin</li>
+        <li><Link href="/finance">/finance</Link> - finance, admin</li>
+        <li><Link href="/admin">/admin</Link> - admin only</li>
       </ul>
+      <p>
+        Continue implementation with member onboarding, loan workflows, and reporting modules.
+      </p>
     </section>
   );
 }

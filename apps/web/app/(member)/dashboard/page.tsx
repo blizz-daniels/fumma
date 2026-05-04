@@ -1,8 +1,13 @@
-export default function MemberDashboardPage() {
+import { requireRole } from "@/lib/auth-guards";
+
+export default async function MemberDashboardPage() {
+  const session = await requireRole(["ADMIN", "FINANCE_OFFICER", "MEMBER"]);
+
   return (
     <section className="card">
-      <h2>Member Dashboard (Skeleton)</h2>
-      <p>Balance, statement history, loans, and payment references will appear here.</p>
+      <h2>Member Dashboard (Protected)</h2>
+      <p>Signed in as: {session.user.email}</p>
+      <p>Role: {session.user.role}</p>
     </section>
   );
 }
